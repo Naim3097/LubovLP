@@ -32,7 +32,7 @@ The page has no framework and no build step, and makes no third-party requests u
    That gives it an internal link for SEO.
 6. After going live, test the URL in Google's Rich Results Test and the Meta Sharing Debugger. Then run PageSpeed Insights on the live URL.
 
-The CSS and JS links carry a version tag (`lp.css?v=6`, `lp.js?v=3`). Raise the number whenever either file changes, so browsers never mix a new page with an old cached stylesheet.
+The CSS and JS links carry a version tag (`lp.css?v=7`, `lp.js?v=4`). Raise the number whenever either file changes, so browsers never mix a new page with an old cached stylesheet.
 
 ---
 
@@ -100,6 +100,8 @@ The page is styled to read as part of lubov.com.my rather than a separate templa
 - **Icons:** one set, drawn for this page as `<symbol>`s at the top of `index.html` (24px grid, 1.5px line). They sit in a 56px circle (48px in the phone cards): cream with a navy line on light sections, gold on navy. Reuse a symbol with `<svg><use href="#i-…"/></svg>` rather than adding a different icon style.
 - **Cards:** short points use the same `.tiles` component everywhere (icon, title, one or two lines). Corners are 24–28px on panels, 16px on cards and 8px on buttons.
 - **Surfaces:** rounded photography (24px), white or cream panels on the ivory background, and translucent cards on the navy sections. There are no border accents, dash markers or hairline dividers.
+- **Before/after slider** ("Shave, regrow, shave again."): drag, tap, or use the arrow keys. The two photos (`leg-before-*`, `leg-after-*`) are cropped to the same outline, so replace them as a pair. The caption says they're for illustration and that results vary.
+- **Comparison:** a three-column table from 720px up, and two matching cards (`.versus`) on phones. The wording lives in both places, so change them together.
 - **RM480 panel:** navy with a gold button, so it's the strongest block on the page. On phones, RM480 and the treatment photo both appear on the first screen (checked at 375 x 812).
 - **Dr. Shi** is introduced by name and portrait in "A doctor looks at your skin before any laser does". The consultation photo moved to the final section.
 - **Flow between sections:** the offer card sits across the bottom edge of the hero, and the centre photo overlaps the end of the navy section, the way the main site layers its panels.

@@ -38,7 +38,7 @@
         imagesrcset="assets/img/hero-laser-treatment-640.webp 640w, assets/img/hero-laser-treatment-768.webp 768w, assets/img/hero-laser-treatment-960.webp 960w, assets/img/hero-laser-treatment-1280.webp 1280w, assets/img/hero-laser-treatment-1599.webp 1599w"
         imagesizes="(min-width: 1250px) 540px, (min-width: 900px) 44vw, calc(100vw - 2.5rem)">
 
-  <link rel="stylesheet" href="assets/css/lp.css?v=6">
+  <link rel="stylesheet" href="assets/css/lp.css?v=7">
 
   <!--
     TRACKING SETUP (see README.md, "Tracking").
@@ -269,17 +269,31 @@
     <!-- 02 PAIN POINTS -->
     <section class="section relate" aria-labelledby="relate-title">
       <div class="container relate__grid">
-        <figure class="media relate__media" data-reveal style="--lqip:url(data:image/webp;base64,UklGRg4BAABXRUJQVlA4IAIBAABQBgCdASoUACQAPu1wrVMppiOipWmZMB2JQBYdsZUbi2irzdqro0bsI+8rFZUDGg/FjYqAfdE4FlPM4AD+3u/HOOOYpYfTIarJB+b9HebpNoZ3g869hu2sAaJYedIQFMQvbotNFMe1bT2mBjN0X7K3BIHWrwAI1s0264b6LC9UVyWCEcA+vG9p02L2bixmGfGQWHC7QIoqD2lmuc4yaXiuIrQ1DH00t9t9RZ6ODbx/xJ1lResMvTGgkkya/EoI77qGNGj45I4BugnPFOetaMs+VrBusXxHsOemkAiWSuBoq5XG88jY+OKmzFu2vvoxAW9qLLMXpmuurKfyH7MeUqy2AAA=)">
-          <img src="assets/img/guest-portrait-720.webp"
-               srcset="assets/img/guest-portrait-480.webp 480w, assets/img/guest-portrait-720.webp 720w, assets/img/guest-portrait-893.webp 893w"
-               sizes="(min-width: 1250px) 430px, (min-width: 900px) 36vw, calc(100vw - 2.5rem)"
-               width="893" height="1600" loading="lazy" decoding="async"
-               alt="A woman talking about her skin and hair concerns">
-        </figure>
+        <h2 id="relate-title" class="h2" data-reveal>Shave, regrow, shave again.</h2>
+          <p class="lead relate__lead" data-reveal>Shaving and waxing only last until the hair grows back. If you're tired of the routine, you're not alone.</p>
 
-        <div class="relate__content">
-          <h2 id="relate-title" class="h2" data-reveal>Shave, regrow, shave again.</h2>
-          <p class="lead" data-reveal>Shaving and waxing only last until the hair grows back. If you're tired of the routine, you're not alone.</p>
+        <!-- Before/after slider: drag, tap or use the arrow keys. Works in lp.js; without it, the two halves simply show side by side. -->
+        <figure class="ba" data-reveal>
+          <div class="ba__stage">
+            <img src="assets/img/leg-after-720.webp"
+                 srcset="assets/img/leg-after-480.webp 480w, assets/img/leg-after-720.webp 720w, assets/img/leg-after-1024.webp 1024w"
+                 sizes="(min-width: 1280px) 510px, (min-width: 900px) 42vw, (min-width: 600px) 480px, calc(100vw - 2.5rem)"
+                 width="1024" height="1528" loading="lazy" decoding="async" draggable="false"
+                 alt="The same leg, smooth and free of visible hair">
+            <span class="ba__label ba__label--after" aria-hidden="true">After</span>
+            <div class="ba__before">
+              <img src="assets/img/leg-before-720.webp"
+                 srcset="assets/img/leg-before-480.webp 480w, assets/img/leg-before-720.webp 720w, assets/img/leg-before-1024.webp 1024w"
+                 sizes="(min-width: 1280px) 510px, (min-width: 900px) 42vw, (min-width: 600px) 480px, calc(100vw - 2.5rem)"
+                 width="1024" height="1528" loading="lazy" decoding="async" draggable="false"
+                 alt="A bent leg with visible dark hair">
+              <span class="ba__label ba__label--before" aria-hidden="true">Before</span>
+            </div>
+            <span class="ba__handle" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M9 7l-5 5 5 5M15 7l5 5-5 5"/></svg></span>
+            <input class="ba__range" type="range" min="0" max="100" value="50" step="1" aria-label="Compare before and after" aria-valuetext="50% before, 50% after">
+          </div>
+          <figcaption class="ba__note">Drag to compare. For illustration only; results vary from person to person.</figcaption>
+        </figure>
 
           <ul class="tiles tiles--cards tiles--beside">
             <li class="tile" data-reveal>
@@ -305,7 +319,6 @@
           </ul>
 
           <p class="relate__close" data-reveal>A wedding, a holiday, or just one less thing to think about. Whatever your reason, we'll talk it through with no pressure.</p>
-        </div>
       </div>
     </section>
 
@@ -336,6 +349,28 @@
         </ul>
 
         <div class="compare" data-reveal>
+          <!-- Phones: two cards. Wider screens: the table below. Keep the wording of both in step. -->
+          <div class="versus">
+            <p class="versus__title">Shaving, waxing and laser compared</p>
+            <div class="versus__card">
+              <h3 class="versus__head"><span class="versus__icons" aria-hidden="true"><span class="icon"><svg focusable="false"><use href="#i-razor"/></svg></span><span class="icon"><svg focusable="false"><use href="#i-wax"/></svg></span></span>Shaving<br>and waxing</h3>
+              <dl>
+                <div><dt>What it does</dt><dd>Cuts hair or pulls it out</dd></div>
+                <div><dt>Regrowth</dt><dd>Within days or weeks</dd></div>
+                <div><dt>Your routine</dt><dd>Repeat each time it grows back</dd></div>
+                <div><dt>Your skin</dt><dd>Can cause bumps or ingrowns</dd></div>
+              </dl>
+            </div>
+            <div class="versus__card versus__card--laser">
+              <h3 class="versus__head"><span class="versus__icons" aria-hidden="true"><span class="icon"><svg focusable="false"><use href="#i-laser"/></svg></span></span>Laser<br>at Lubov</h3>
+              <dl>
+                <div><dt>What it does</dt><dd>Works on the follicle that grows the hair</dd></div>
+                <div><dt>Regrowth</dt><dd>Less, slower and finer over a course</dd></div>
+                <div><dt>Your routine</dt><dd>A planned course, then less to manage</dd></div>
+                <div><dt>Your skin</dt><dd>Checked by a doctor first</dd></div>
+              </dl>
+            </div>
+          </div>
           <table class="compare__table" role="table">
             <caption>Shaving, waxing and laser compared</caption>
             <thead role="rowgroup">
@@ -774,6 +809,6 @@
     <span class="wa-float__label" aria-hidden="true">WhatsApp us</span>
   </a>
 
-  <script src="assets/js/lp.js?v=3" defer></script>
+  <script src="assets/js/lp.js?v=4" defer></script>
 </body>
 </html>

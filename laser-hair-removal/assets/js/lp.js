@@ -151,6 +151,38 @@
     });
   });
 
+  /* ---------- Before/after slider ---------- */
+  Array.prototype.forEach.call(document.querySelectorAll(".ba"), function (slider) {
+    var stage = slider.querySelector(".ba__stage");
+    var range = slider.querySelector(".ba__range");
+    var dragging = false, startX = 0;
+    var set = function (value) {
+      value = Math.max(0, Math.min(100, value));
+      slider.style.setProperty("--pos", value + "%");
+      range.value = Math.round(value);
+      range.setAttribute("aria-valuetext", Math.round(value) + "% before, " + Math.round(100 - value) + "% after");
+    };
+    var follow = function (event) {
+      var box = stage.getBoundingClientRect();
+      set((event.clientX - box.left) / box.width * 100);
+    };
+    range.addEventListener("input", function () { set(Number(range.value)); });
+    stage.addEventListener("pointerdown", function (event) {
+      if (event.button) return;
+      startX = event.clientX;
+      dragging = event.pointerType !== "touch"; // on touch, wait for a sideways move so scrolling past never shifts it
+      stage.setPointerCapture(event.pointerId);
+      if (dragging) follow(event);
+    });
+    stage.addEventListener("pointermove", function (event) {
+      if (!stage.hasPointerCapture(event.pointerId)) return;
+      if (!dragging && Math.abs(event.clientX - startX) > 4) dragging = true;
+      if (dragging) follow(event);
+    });
+    stage.addEventListener("pointerup", function (event) { follow(event); dragging = false; }); // a tap moves it too
+    stage.addEventListener("pointercancel", function () { dragging = false; });
+  });
+
   /* ---------- Images: fade in once loaded (the blurred preview shows until then) ---------- */
   Array.prototype.forEach.call(document.querySelectorAll(".media img"), function (img) {
     var show = function () { img.classList.add("is-loaded"); };

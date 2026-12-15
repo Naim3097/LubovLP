@@ -494,9 +494,6 @@ address { font-style: normal; }
 }
 
 /* ---------- 02 Relatability ---------- */
-.relate__grid { display: grid; gap: 2rem; }
-.relate__media { order: 2; aspect-ratio: 4 / 3; }
-.relate__media img { object-position: 50% 22%; }
 .relate .tiles { margin: 2rem 0; }
 .relate__close {
   font-family: var(--font-display);
@@ -508,18 +505,42 @@ address { font-style: normal; }
   margin: 0;
   text-wrap: balance;
 }
+/* One centred column up to 899px, with the slider straight after the introduction */
 @media (max-width: 899px) {
-  .relate__content { text-align: center; }
-  .relate__content > p { margin-inline: auto; text-wrap: balance; }
+  .relate__grid { text-align: center; }
+  .relate__lead, .relate__close { margin-inline: auto; text-wrap: balance; }
 }
-@media (min-width: 600px) and (max-width: 899px) {
-  .relate__media { justify-self: center; width: min(100%, 28rem); aspect-ratio: 1 / 1; }
-}
+/* Wider: the slider on the left, exactly as tall as the text and cards beside it */
 @media (min-width: 900px) {
   .relate { padding-top: calc(var(--section-y) + var(--overlap)); }
-  .relate__grid { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(3rem, 6vw, 6rem); align-items: center; }
-  .relate__media { order: 0; aspect-ratio: auto; height: 100%; min-height: 34rem; } /* as tall as the text beside it */
-  .relate__media img { position: absolute; inset: 0; object-position: 50% 70%; }
+  .relate__grid { display: grid; grid-template-columns: minmax(0, 9fr) minmax(0, 11fr); column-gap: clamp(2.5rem, 5vw, 4.5rem); }
+  .relate__grid > * { grid-column: 2; }
+  .relate__grid > .ba { grid-column: 1; grid-row: 1 / span 4; }
+}
+
+/* Before/after slider */
+.ba { --pos: 50%; display: flex; flex-direction: column; margin: 0; overflow: hidden; background: var(--white); border-radius: var(--radius-lg); box-shadow: var(--shadow-faint); }
+.ba__stage { position: relative; flex: 1; overflow: hidden; aspect-ratio: 1 / 1; cursor: ew-resize; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.ba__stage img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 62%; pointer-events: none; }
+.ba__before { position: absolute; inset: 0; clip-path: inset(0 calc(100% - var(--pos)) 0 0); }
+.ba__label { position: absolute; top: 1rem; padding: 0.375rem 0.875rem; border-radius: 999px; background: var(--cream); color: var(--ink); font-size: 0.875rem; font-weight: 500; line-height: 1.4; }
+.ba__label--before { left: 1rem; }
+.ba__label--after { right: 1rem; background: var(--midnight); color: var(--ivory); }
+.ba__handle { position: absolute; top: 0; bottom: 0; left: var(--pos); width: 3px; margin-left: -1.5px; background: var(--white); box-shadow: 0 0 10px rgba(1, 40, 65, 0.28); pointer-events: none; }
+.ba__handle svg { position: absolute; top: 58%; left: 50%; width: 3.25rem; height: 3.25rem; padding: 0.75rem; transform: translate(-50%, -50%); border-radius: 50%; background: var(--midnight); box-shadow: 0 0 0 3px var(--white), 0 8px 22px rgba(1, 40, 65, 0.3); fill: none; stroke: var(--gold); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.ba__range { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; pointer-events: none; } /* keyboard and screen readers; dragging is handled in lp.js */
+.ba:has(.ba__range:focus-visible) { outline: 3px solid var(--midnight); outline-offset: 3px; }
+.ba__note { padding: 0.875rem 1.25rem 1rem; font-size: 0.8125rem; line-height: 1.5; color: var(--ink-2); text-align: center; text-wrap: balance; }
+@media (max-width: 899px) {
+  .ba { width: min(100%, 30rem); margin: 1.75rem auto 0; }
+  .ba__stage { aspect-ratio: 4 / 5; }
+  .ba__stage img { object-position: 50% 40%; }
+}
+@media (min-width: 900px) {
+  .ba__stage { aspect-ratio: auto; min-height: 28rem; }
+  .ba__label { top: 1.25rem; }
+  .ba__label--before { left: 1.25rem; }
+  .ba__label--after { right: 1.25rem; }
 }
 
 /* ---------- 03 How it works ---------- */
@@ -567,25 +588,26 @@ address { font-style: normal; }
 .compare__table tbody tr:last-child .compare__laser { border-radius: 0 0 var(--radius-md) var(--radius-md); }
 
 /* Phones: still three columns. Each row's label sits above its Shaving and Waxing cells, and the navy Laser column runs unbroken. */
+/* Phones: two matching cards side by side instead of the table. The rows line up across both cards. */
+.versus { display: none; }
 @media (max-width: 719px) {
-  .compare__table { font-size: 0.875rem; line-height: 1.4; }
-  .compare__table,
-  .compare__table caption,
-  .compare__table thead,
-  .compare__table tbody { display: block; width: auto; }
-  .compare__table tr { display: grid; grid-template-columns: 1fr 1fr 1.15fr; grid-template-rows: auto 1fr; }
-  .compare__table thead td { display: none; }
-  .compare__table thead th { width: auto; padding: 1rem 0.375rem 0.75rem; font-size: 0.9375rem; }
-  .compare__table thead .compare__laser { grid-column: 3; width: auto; }
-  .compare__icon { width: 1.75rem; height: 1.75rem; margin-bottom: 0.375rem; }
-  .compare__table tbody tr:nth-child(odd) { background: #fbf7ec; border-radius: 12px; }
-  .compare__table tbody tr:nth-child(odd) > :not(.compare__laser) { background: none; }
-  .compare__table tbody th,
-  .compare__table tbody tr:last-child th { grid-column: 1 / 3; padding: 0.875rem 0.5rem 0.25rem; text-align: center; font-size: 0.875rem; }
-  .compare__table tbody td,
-  .compare__table tbody tr:last-child td { grid-row: 2; padding: 0 0.5rem 0.875rem; }
-  .compare__table tbody td.compare__laser,
-  .compare__table tbody tr:last-child td.compare__laser { grid-column: 3; grid-row: 1 / 3; display: grid; place-items: center; padding: 0.875rem 0.5rem; }
+  .compare { padding: 0; background: none; border-radius: 0; box-shadow: none; }
+  .compare__table { display: none; }
+  .versus { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto repeat(5, auto); column-gap: 0.75rem; text-align: center; }
+  .versus__title { grid-column: 1 / -1; margin: 0 0 1.5rem; font-family: var(--font-display); font-weight: 500; font-size: 1.375rem; line-height: 1.3; letter-spacing: -0.03em; text-wrap: balance; }
+  .versus__card { display: grid; grid-row: span 5; grid-template-rows: subgrid; row-gap: 1.125rem; padding: 1.5rem 0.875rem; border-radius: var(--radius-md); background: var(--white); box-shadow: var(--shadow-faint); }
+  .versus__head { display: grid; justify-items: center; align-content: start; gap: 0.75rem; margin: 0; font-family: var(--font-display); font-weight: 500; font-size: 1.0625rem; line-height: 1.3; letter-spacing: -0.02em; }
+  .versus__icons { display: flex; }
+  .versus__icons .icon { width: 3rem; height: 3rem; margin: 0; }
+  .versus__icons .icon + .icon { margin-left: -0.5rem; box-shadow: 0 0 0 3px var(--white); }
+  .versus__icons .icon svg { width: 1.625rem; height: 1.625rem; }
+  .versus__card dl { display: contents; }
+  .versus__card dt { margin-bottom: 0.25rem; font-family: var(--font-display); font-weight: 500; font-size: 0.875rem; line-height: 1.4; letter-spacing: -0.01em; }
+  .versus__card dd { margin: 0; font-size: 0.875rem; line-height: 1.5; color: var(--ink-2); text-wrap: balance; }
+  .versus__card--laser { background: var(--navy-gradient); color: var(--on-dark); }
+  .versus__card--laser .icon { background: rgba(250, 181, 46, 0.16); color: var(--gold); }
+  .versus__card--laser dt { color: var(--gold); }
+  .versus__card--laser dd { color: var(--on-dark); }
 }
 
 /* Guests who have had laser elsewhere */
