@@ -716,10 +716,10 @@ address { font-style: normal; }
 /* Photograph of the centre, lifted over the bottom of the navy section */
 .band { position: relative; z-index: 1; margin-top: calc(-1 * var(--overlap)); }
 .band__media { aspect-ratio: 3 / 2; box-shadow: var(--shadow-soft); }
-.band__media img { object-position: 50% 60%; }
+.band__media img { object-position: 58% 80%; }
 .band__caption { margin: 1rem auto 0; font-size: 0.875rem; color: var(--ink-2); text-align: center; text-wrap: balance; }
 @media (min-width: 700px) {
-  .band__media { aspect-ratio: 16 / 7; }
+  .band__media { aspect-ratio: 2 / 1; }
 }
 
 /* ---------- 06 Journey ---------- */

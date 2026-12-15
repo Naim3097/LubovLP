@@ -32,7 +32,7 @@ The page has no framework and no build step, and makes no third-party requests u
    That gives it an internal link for SEO.
 6. After going live, test the URL in Google's Rich Results Test and the Meta Sharing Debugger. Then run PageSpeed Insights on the live URL.
 
-The CSS and JS links carry a version tag (`lp.css?v=7`, `lp.js?v=4`). Raise the number whenever either file changes, so browsers never mix a new page with an old cached stylesheet.
+The CSS and JS links carry a version tag (`lp.css?v=8`, `lp.js?v=4`). Raise the number whenever either file changes, so browsers never mix a new page with an old cached stylesheet.
 
 ---
 
@@ -130,6 +130,6 @@ If a photo is replaced, regenerate its blurred preview (a 20px-wide WebP as a da
 
 ### Images
 
-Converted from the photos on lubov.com.my with sharp: WebP quality 72 (80 for the transparent portrait), at 640/768/960/1280/1600 px wide (reception photo up to 2400).
+Converted from the photos on lubov.com.my with sharp: WebP quality 72 (80 for the transparent portrait), at 640/768/960/1280/1600 px wide (reception photo up to 2100, with its perspective straightened).
 The page serves them through `srcset`/`sizes`. The hero photo is preloaded on screens 900 px and wider, and has `fetchpriority="high"` so phones fetch it early too.
 The four fonts used above the fold are preloaded, so they arrive before the first paint instead of swapping in afterwards.
