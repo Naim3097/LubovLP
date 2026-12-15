@@ -1,0 +1,10 @@
+# Internal notes and working files: kept out of the public repo
+INTERNAL-NOTES.md
+_source/originals/
+_source/fonts/
+_source/backup-*/
+.claude/
+
+.DS_Store
+Thumbs.db
+desktop.ini
