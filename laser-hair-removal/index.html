@@ -42,11 +42,11 @@
 
   <!--
     TRACKING SETUP (see README.md, "Tracking").
-    Fill in the IDs below. Nothing loads while they are empty, so the page makes no requests to Google or Meta until configured.
+    An empty ID loads nothing. The Meta Pixel is on; GTM is not set up yet.
       gtmId          Google Tag Manager container, e.g. "GTM-ABC1234". GA4 is configured inside GTM.
       metaPixelId    Meta Pixel ID. Only used when metaPixelMode is "direct".
       metaPixelMode  "gtm"    = Meta tags live in GTM and listen to the dataLayer events (recommended).
-                     "direct" = this page loads the Pixel itself and fires PageView, ViewContent and Contact.
+                     "direct" = this page loads the Pixel itself and fires PageView, ViewContent, and Lead on every WhatsApp tap.
                      Never run both, or every event is counted twice.
   -->
   <script>
@@ -60,7 +60,7 @@
     if (/utm_campaign|fbclid|gclid/.test(arrivedWith)) document.documentElement.classList.add("from-ad");
 
     window.dataLayer = window.dataLayer || [];
-    window.LUBOV_LP = { gtmId: "", metaPixelId: "", metaPixelMode: "gtm" };
+    window.LUBOV_LP = { gtmId: "", metaPixelId: "1301175384776807", metaPixelMode: "direct" };
     (function (c) {
       if (!c.gtmId) return;
       (function (w, d, s, l, i) { w[l] = w[l] || []; w[l].push({ "gtm.start": new Date().getTime(), event: "gtm.js" }); var f = d.getElementsByTagName(s)[0], j = d.createElement(s); j.async = true; j.src = "https://www.googletagmanager.com/gtm.js?id=" + i; f.parentNode.insertBefore(j, f); })(window, document, "script", "dataLayer", c.gtmId);
@@ -809,6 +809,6 @@
     <span class="wa-float__label" aria-hidden="true">WhatsApp us</span>
   </a>
 
-  <script src="assets/js/lp.js?v=4" defer></script>
+  <script src="assets/js/lp.js?v=5" defer></script>
 </body>
 </html>

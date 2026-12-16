@@ -64,11 +64,13 @@
     return payload;
   }
 
-  var pixelDirect = cfg.metaPixelMode === "direct" && !!cfg.metaPixelId;
+  // Off on localhost, so testing the page on a computer never sends events to the live Pixel.
+  var pixelDirect = cfg.metaPixelMode === "direct" && !!cfg.metaPixelId && !/^(localhost|127\.0\.0\.1|)$/.test(window.location.hostname);
 
   if (pixelDirect && !window.fbq) {
     /* Meta Pixel base code (only in "direct" mode; in "gtm" mode GTM loads it). */
     !function (f, b, e, v, n, t, s) { if (f.fbq) return; n = f.fbq = function () { n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments); }; if (!f._fbq) f._fbq = n; n.push = n; n.loaded = !0; n.version = "2.0"; n.queue = []; t = b.createElement(e); t.async = !0; t.src = v; s = b.getElementsByTagName(e)[0]; s.parentNode.insertBefore(t, s); }(window, document, "script", "https://connect.facebook.net/en_US/fbevents.js");
+    window.fbq("set", "autoConfig", false, cfg.metaPixelId); // only the events below are sent: no automatic button or page-text capture
     window.fbq("init", cfg.metaPixelId);
     window.fbq("track", "PageView");
   }
@@ -103,13 +105,14 @@
     var type = link.getAttribute("data-wa");
     link.href = whatsappUrl(type);
     link.addEventListener("click", function () {
-      // Enquiry intent only: a click is not a confirmed lead. "Lead" is sent later, server-side, once the team qualifies the chat.
+      // Every WhatsApp tap counts as a Meta "Lead", so ads can optimise for enquiries. It counts the tap, not a confirmed chat.
       var sent = track("lp_whatsapp_click", {
         cta_location: link.getAttribute("data-cta-location") || "unknown",
         cta_offer: offerFor(type),
         link_url: link.href
       });
-      pixel("Contact", { content_name: "Laser hair removal", content_category: sent.cta_offer }, sent.event_id);
+      // Meta is told only that an enquiry was started, not which question or treatment it was about.
+      pixel("Lead", { content_name: "WhatsApp enquiry" }, sent.event_id);
     });
   });
 
@@ -136,7 +139,7 @@
         if (!entry.isIntersecting) return;
         offerObserver.disconnect();
         var sent = track("lp_view_offer", { content_name: "Brazilian laser hair removal", value: 480, currency: "MYR" });
-        pixel("ViewContent", { content_name: "Brazilian laser hair removal", content_category: "Laser hair removal", value: 480, currency: "MYR" }, sent.event_id);
+        pixel("ViewContent", { content_name: "RM480 offer", value: 480, currency: "MYR" }, sent.event_id);
       });
     }, { threshold: 0.6 });
     offerObserver.observe(offerBlock);
