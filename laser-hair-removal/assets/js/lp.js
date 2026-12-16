@@ -43,10 +43,10 @@
   var attribution = readAttribution();
   var query = new URLSearchParams(window.location.search);
 
-  // Ads for the Brazilian offer can link with ?offer=brazilian, or carry "brazilian" in utm_campaign / utm_content.
+  // Ads for the Brazilian offer can link with ?offer=brazilian, or carry "rm480" (or "brazilian") in utm_campaign / utm_content.
   // Visitors from those ads get the Brazilian message on every general CTA, matching the ad they tapped.
   var offerHint = [query.get("offer"), attribution.utm_campaign, attribution.utm_content].join(" ");
-  var brazilianTraffic = /brazilian/i.test(offerHint);
+  var brazilianTraffic = /brazilian|rm480/i.test(offerHint);
 
   /* ---------- Tracking ---------- */
   function newEventId() {
