@@ -11,6 +11,10 @@
   var cfg = window.LUBOV_LP || {};
   var WA_NUMBER = "60192220833"; // Lubov's WhatsApp for ads (client brief, 14 Dec 2026)
 
+  // Starts every WhatsApp message from this page, so the team can tell these chats apart at a glance.
+  // The plain links in index.html carry the same label: change both together.
+  var LABEL = "[LP] ";
+
   var MESSAGES = {
     general: "Hi Lubov, I'm interested in laser hair removal. I'd like to know more about the treatment and whether it's suitable for me.",
     brazilian: "Hi Lubov, I'm interested in Brazilian laser hair removal (RM480 for 6 sessions). I'd like to know more and check whether it's suitable for me.",
@@ -81,9 +85,8 @@
 
   /* ---------- WhatsApp links ---------- */
   function messageFor(type) {
-    if (type === "plain") return null;
     if (type === "general" && brazilianTraffic) type = "brazilian";
-    var message = MESSAGES[type] || MESSAGES.general;
+    var message = LABEL + (MESSAGES[type] || MESSAGES.general);
     if (cfg.appendCampaignRef !== false && attribution.utm_campaign) {
       var ref = [attribution.utm_source, attribution.utm_campaign].filter(Boolean).join(" / ");
       message += "\n\n(Ref: " + ref + ")";
@@ -92,8 +95,7 @@
   }
 
   function whatsappUrl(type) {
-    var message = messageFor(type);
-    return "https://wa.me/" + WA_NUMBER + (message ? "?text=" + encodeURIComponent(message) : "");
+    return "https://wa.me/" + WA_NUMBER + "?text=" + encodeURIComponent(messageFor(type));
   }
 
   function offerFor(type) {

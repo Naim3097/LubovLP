@@ -76,6 +76,7 @@ Mark `whatsapp_click` as a GA4 key event only if you want enquiry intent reporte
 ### UTMs and the WhatsApp message
 
 - UTMs and click IDs from the landing URL are kept in `sessionStorage` for the visit, and attached to every event.
+- Every WhatsApp message from the page starts with `[LP]`, so the team can tell these chats apart in the chat list. It is set in `LABEL` in `lp.js` and in the plain links in `index.html`; change both together.
 - When `utm_campaign` is present, WhatsApp messages end with a short reference, e.g. `(Ref: meta / rm480-set1-bm)`.
   This lets the sales team see which campaign a chat came from.
 - **Offer-aware messages:** if the URL has `?offer=brazilian`, or `utm_campaign` / `utm_content` contains `rm480` or `brazilian`, every general CTA opens WhatsApp with the Brazilian RM480 message.
