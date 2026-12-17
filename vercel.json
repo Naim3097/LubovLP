@@ -2,6 +2,12 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "trailingSlash": true,
   "redirects": [
-    { "source": "/", "destination": "/laser-hair-removal/", "permanent": false }
+    { "source": "/", "destination": "/laser-hair-removal/", "permanent": false },
+    {
+      "source": "/laser-hair-removal/",
+      "has": [{ "type": "query", "key": "utm_campaign", "value": "rm480-set[0-9]+-bm.*" }],
+      "destination": "/laser-hair-removal/bm/",
+      "permanent": false
+    }
   ]
 }

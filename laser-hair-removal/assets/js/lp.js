@@ -15,7 +15,9 @@
   // The plain links in index.html carry the same label: change both together.
   var LABEL = "[LP] ";
 
-  var MESSAGES = {
+  var MALAY = /^ms/i.test(document.documentElement.lang); // the Malay page (bm/) shares this file
+
+  var MESSAGES_EN = {
     general: "Hi Lubov, I'm interested in laser hair removal. I'd like to know more about the treatment and whether it's suitable for me.",
     brazilian: "Hi Lubov, I'm interested in Brazilian laser hair removal (RM480 for 6 sessions). I'd like to know more and check whether it's suitable for me.",
     other_area: "Hi Lubov, I'd like to ask about laser hair removal for another area.",
@@ -24,6 +26,18 @@
     question_rm480: "Hi Lubov, what does the RM480 Brazilian laser offer include?",
     question_privacy: "Hi Lubov, how private is the Brazilian laser treatment? I'd like to know what to expect."
   };
+
+  var MESSAGES_BM = {
+    general: "Hi Lubov, saya berminat nak buat laser hair removal. Boleh saya tahu lebih lanjut, dan sesuai tak untuk saya?",
+    brazilian: "Hi Lubov, saya berminat dengan laser Brazilian (RM480 untuk 6 sesi). Boleh saya tahu lebih lanjut, dan sesuai tak untuk saya?",
+    other_area: "Hi Lubov, saya nak tanya pasal laser hair removal untuk bahagian lain.",
+    tried_before: "Hi Lubov, saya pernah buat laser hair removal, tapi bulu tumbuh balik. Nak tanya apa yang sesuai untuk saya.",
+    question_skin: "Hi Lubov, laser hair removal sesuai tak untuk kulit saya? Nak tahu macam mana doktor periksa.",
+    question_rm480: "Hi Lubov, offer laser Brazilian RM480 tu termasuk apa ya?",
+    question_privacy: "Hi Lubov, rawatan laser Brazilian tu private tak? Nak tahu macam mana prosesnya."
+  };
+
+  var MESSAGES = MALAY ? MESSAGES_BM : MESSAGES_EN;
 
   var ATTR_KEYS = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term", "fbclid", "gclid"];
   var STORE_KEY = "lubov_lp_attribution";
@@ -165,7 +179,7 @@
       value = Math.max(0, Math.min(100, value));
       slider.style.setProperty("--pos", value + "%");
       range.value = Math.round(value);
-      range.setAttribute("aria-valuetext", Math.round(value) + "% before, " + Math.round(100 - value) + "% after");
+      range.setAttribute("aria-valuetext", Math.round(value) + (MALAY ? "% sebelum, " : "% before, ") + Math.round(100 - value) + (MALAY ? "% selepas" : "% after"));
     };
     var follow = function (event) {
       var box = stage.getBoundingClientRect();

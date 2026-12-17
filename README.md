@@ -6,6 +6,7 @@ A standalone, static landing page for Meta ads traffic and organic search. It's 
 ```
 laser-hair-removal/          <- deploy this folder as-is
   index.html
+  bm/index.html              Malay page, built from index.html (see "Malay page" below)
   assets/css/lp.css          page styles only (nothing global)
   assets/js/lp.js            WhatsApp links, UTM handling, tracking events, fade-ins
   assets/fonts/              Poppins, Inter, Cormorant Garamond (lubov.com.my's own files, trimmed to Latin)
@@ -72,6 +73,19 @@ To report confirmed enquiries too, send a separate event through the **Meta Conv
 Create Data Layer Variables for `event_id`, `cta_location`, `cta_offer` and the `utm_*` keys.
 Map them to Meta tags (`ViewContent`, `Lead`, with `eventID = {{event_id}}`) and GA4 event tags.
 Mark `whatsapp_click` as a GA4 key event only if you want enquiry intent reported. Label it that way, not as a sale.
+
+### Malay page
+
+`laser-hair-removal/bm/` is the Malay version. It shares the CSS, script, images and layout of the English page.
+Don't edit `bm/index.html` by hand. After any change to `index.html`, or to change the Malay wording, edit `_source/build-bm.js` and run:
+
+```
+node _source/build-bm.js
+```
+
+Malay ads can keep linking to the English address: `vercel.json` sends any visit whose `utm_campaign` looks like `rm480-set1-bm…` to the Malay page, with its tags. On another host, set up the same redirect or link the ads to `/bm/` directly.
+
+The build stops if any English text has no Malay version. The Malay WhatsApp messages are in `MESSAGES_BM` in `lp.js`.
 
 ### UTMs and the WhatsApp message
 
