@@ -48,7 +48,7 @@
       gtmId          Google Tag Manager container, e.g. "GTM-ABC1234". GA4 is configured inside GTM.
       metaPixelId    Meta Pixel ID. Only used when metaPixelMode is "direct".
       metaPixelMode  "gtm"    = Meta tags live in GTM and listen to the dataLayer events (recommended).
-                     "direct" = this page loads the Pixel itself and fires PageView, ViewContent, and Lead on every WhatsApp tap.
+                     "direct" = this page loads the Pixel itself and fires PageView, ViewContent, and Lead on the first WhatsApp tap per visitor (once every 7 days).
                      Never run both, or every event is counted twice.
   -->
   <script>
@@ -812,6 +812,6 @@
     <span class="wa-float__label" aria-hidden="true">WhatsApp us</span>
   </a>
 
-  <script src="assets/js/lp.js?v=8" defer></script>
+  <script src="assets/js/lp.js?v=9" defer></script>
 </body>
 </html>

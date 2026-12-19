@@ -52,7 +52,7 @@ window.LUBOV_LP = { gtmId: "", metaPixelId: "1301175384776807", metaPixelMode: "
 | `gtmId` | Google Tag Manager container ID (`GTM-XXXXXXX`). Nothing loads while it's empty. GA4 lives inside GTM. |
 | `metaPixelMode: "direct"` + `metaPixelId` (in use) | The page loads the Pixel itself and fires PageView, ViewContent and Lead. It stays off on `localhost`, so local testing never reaches the live Pixel. |
 | `metaPixelMode: "gtm"` | The Meta Pixel is set up as tags in GTM, listening to the dataLayer events below. **Use one mode only**, or every event is counted twice. |
-| `appendCampaignRef: false` | Optional. Turns off the campaign reference added to WhatsApp messages (see below). |
+| `appendCampaignRef: true` | Optional. Adds a campaign reference to the end of WhatsApp messages (see below). Off by default. |
 
 ### Events pushed to `dataLayer`
 
@@ -91,7 +91,8 @@ The build stops if any English text has no Malay version. The Malay WhatsApp mes
 
 - UTMs and click IDs from the landing URL are kept in `sessionStorage` for the visit, and attached to every event.
 - Every WhatsApp message from the page starts with `[LP]`, so the team can tell these chats apart in the chat list. It is set in `LABEL` in `lp.js` and in the plain links in `index.html`; change both together.
-- When `utm_campaign` is present, WhatsApp messages end with a short reference, e.g. `(Ref: meta / rm480-set1-bm)`.
+- With `appendCampaignRef: true` and a `utm_campaign`, WhatsApp messages end with a short reference, e.g. `(Ref: meta / rm480-set1-bm)`. It is off by default because it makes the message look automated; Meta already reports which ad led to each tap.
+- Meta gets one `Lead` per visitor every 7 days (the first WhatsApp tap), not one per tap. Every tap still goes to the dataLayer as `lp_whatsapp_click`, with `lead_counted` true only on the counted one.
   This lets the sales team see which campaign a chat came from.
 - **Offer-aware messages:** if the URL has `?offer=brazilian`, or `utm_campaign` / `utm_content` contains `rm480` or `brazilian`, every general CTA opens WhatsApp with the Brazilian RM480 message.
   This matches the ad the visitor tapped. Otherwise the general laser hair removal message is used.

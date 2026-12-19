@@ -1,5 +1,5 @@
 /* Lubov – Laser Hair Removal landing page
-   1. Builds the WhatsApp links (pre-filled message, offer-aware, optional campaign reference).
+   1. Builds the WhatsApp links (pre-filled message, offer-aware; a campaign reference only if switched on).
    2. Keeps UTM / click IDs for the session and attaches them to every tracking event.
    3. Pushes tracking events to the dataLayer (and to the Meta Pixel only in "direct" mode).
    4. Adds the gentle touches: images fade in once loaded and the header gains a shadow on scroll. (Sections fade in through CSS, tied to scrolling.)
@@ -101,7 +101,8 @@
   function messageFor(type) {
     if (type === "general" && brazilianTraffic) type = "brazilian";
     var message = LABEL + (MESSAGES[type] || MESSAGES.general);
-    if (cfg.appendCampaignRef !== false && attribution.utm_campaign) {
+    // Off unless appendCampaignRef is true: a reference code at the end made the message look automated. Meta already reports which ad led to each tap.
+    if (cfg.appendCampaignRef === true && attribution.utm_campaign) {
       var ref = [attribution.utm_source, attribution.utm_campaign].filter(Boolean).join(" / ");
       message += "\n\n(Ref: " + ref + ")";
     }
@@ -116,19 +117,41 @@
     return type === "general" && brazilianTraffic ? "brazilian" : type;
   }
 
+  // Meta gets one Lead per visitor every 7 days, not one per tap, so the count stays close to the number of people enquiring.
+  // Shared by the English and Malay pages (same site), so switching language does not count the same person twice.
+  var LEAD_KEY = "lubov_lp_lead";
+  var LEAD_DAYS = 7;
+  var leadCountedHere = false;
+  function leadAlreadyCounted() {
+    if (leadCountedHere) return true;
+    try {
+      var at = Number(localStorage.getItem(LEAD_KEY) || 0);
+      return at > 0 && Date.now() - at < LEAD_DAYS * 864e5;
+    } catch (e) { return false; }
+  }
+  function rememberLead() {
+    leadCountedHere = true;
+    try { localStorage.setItem(LEAD_KEY, String(Date.now())); } catch (e) { /* storage blocked: still counted once on this page */ }
+  }
+
   var waLinks = document.querySelectorAll("[data-wa]");
   Array.prototype.forEach.call(waLinks, function (link) {
     var type = link.getAttribute("data-wa");
     link.href = whatsappUrl(type);
     link.addEventListener("click", function () {
-      // Every WhatsApp tap counts as a Meta "Lead", so ads can optimise for enquiries. It counts the tap, not a confirmed chat.
+      // The first WhatsApp tap counts as a Meta "Lead", so ads can optimise for enquiries. It counts the tap, not a confirmed chat.
+      var countLead = !leadAlreadyCounted();
       var sent = track("lp_whatsapp_click", {
         cta_location: link.getAttribute("data-cta-location") || "unknown",
         cta_offer: offerFor(type),
-        link_url: link.href
+        link_url: link.href,
+        lead_counted: countLead // false for repeat taps: a GTM Lead tag should fire only when this is true
       });
       // Meta is told only that an enquiry was started, not which question or treatment it was about.
-      pixel("Lead", { content_name: "WhatsApp enquiry" }, sent.event_id);
+      if (countLead) {
+        pixel("Lead", { content_name: "WhatsApp enquiry" }, sent.event_id);
+        rememberLead();
+      }
     });
   });
 
