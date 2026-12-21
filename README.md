@@ -62,15 +62,15 @@ Every event carries `event_id` (unique, for Meta CAPI deduplication) and any sto
 |---|---|---|---|---|
 | *(page load)* | Page loads | `PageView` (GTM All Pages trigger) | `page_view` (GA4 config tag) | No |
 | `lp_view_offer` | Brazilian offer details are 60% visible (once per page view). Includes `value: 480, currency: MYR`. | `ViewContent` | `view_item` or custom `view_offer` | No |
-| `lp_whatsapp_click` | Any WhatsApp button or link. Includes `cta_location` (`header`, `hero`, `hero_offer`, `tried_before`, `brazilian_offer`, `other_areas`, `journey`, `journey_question`, `faq_intro`, `final`, `final_question`, `floating`, `footer`) and `cta_offer` (`general`, `brazilian`, `other_area`, `tried_before`, `question_skin`, `question_rm480`, `question_privacy`, `plain`). | `Lead` | custom `whatsapp_click` | **Yes: counted as a Lead** |
+| `lp_whatsapp_click` | Any WhatsApp button or link. Includes `cta_location` (`header`, `hero`, `hero_offer`, `tried_before`, `brazilian_offer`, `other_areas`, `journey`, `journey_question`, `faq_intro`, `final`, `final_question`, `floating`, `footer`), `cta_entry` (the button name Meta receives, below) and `cta_offer` (`general`, `brazilian`, `other_area`, `tried_before`, `question_skin`, `question_rm480`, `question_privacy`, `plain`). | `Lead` | custom `whatsapp_click` | **Yes: counted as a Lead** |
 | `lp_faq_open` | A FAQ answer is opened. Includes `faq_question`. | — | custom `faq_open` | No |
 
-**Every WhatsApp tap counts as a Meta Lead**, so ads can optimise for enquiries. A Lead here is a tap on a WhatsApp button, not a confirmed chat, and repeat taps count again. Expect Meta's number to be higher than the chats received.
-The event tells Meta only that an enquiry was started, not which question or treatment it was about; that detail stays in the dataLayer. Meta's automatic button and page-text capture is turned off.
+**A visitor's first WhatsApp tap counts as a Meta Lead**, so ads can optimise for enquiries. A Lead here is a tap on a WhatsApp button, not a confirmed chat. Expect Meta's number to be higher than the chats received.
+The Lead tells Meta which button was tapped, by position only, in `content_category`, never the question or treatment it was about; that detail stays in the dataLayer. Each counted Lead also sends a custom event `LPLead_<button>`, so Events Manager lists the Leads per button. Button names: `header`, `hero`, `hero_offer`, `tried_before`, `offer`, `other_areas`, `journey`, `journey_q1`–`journey_q3`, `faq`, `final`, `final_q1`–`final_q3`, `footer`, `floating`. The question buttons are numbered in page order: q1 skin, q2 RM480, q3 privacy. Meta's automatic button and page-text capture is turned off.
 To report confirmed enquiries too, send a separate event through the **Meta Conversions API** once the team qualifies a chat: for example `Schedule` when the RM50 deposit is paid.
 
 **GTM recipe:** create Custom Event triggers for `lp_view_offer` and `lp_whatsapp_click`.
-Create Data Layer Variables for `event_id`, `cta_location`, `cta_offer` and the `utm_*` keys.
+Create Data Layer Variables for `event_id`, `cta_location`, `cta_entry`, `cta_offer` and the `utm_*` keys.
 Map them to Meta tags (`ViewContent`, `Lead`, with `eventID = {{event_id}}`) and GA4 event tags.
 Mark `whatsapp_click` as a GA4 key event only if you want enquiry intent reported. Label it that way, not as a sale.
 

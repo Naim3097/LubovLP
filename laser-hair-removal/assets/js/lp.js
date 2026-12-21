@@ -97,6 +97,20 @@
     if (pixelDirect && typeof window.fbq === "function") window.fbq("track", eventName, params, { eventID: eventId });
   }
 
+  function pixelCustom(eventName, eventId) {
+    if (pixelDirect && typeof window.fbq === "function") window.fbq("trackCustom", eventName, {}, { eventID: eventId });
+  }
+
+  // Short name for each WhatsApp button, by where it sits on the page. Question buttons are numbered in page order
+  // (q1 skin, q2 RM480, q3 privacy) so Meta never receives the topic of the question.
+  var ENTRY_NAMES = { brazilian_offer: "offer", faq_intro: "faq" };
+  var QUESTION_NUMBERS = { question_skin: "q1", question_rm480: "q2", question_privacy: "q3" };
+  function entryFor(link, type) {
+    var location = link.getAttribute("data-cta-location") || "unknown";
+    if (/_question$/.test(location)) return location.replace(/_question$/, "_" + (QUESTION_NUMBERS[type] || "q"));
+    return ENTRY_NAMES[location] || location;
+  }
+
   /* ---------- WhatsApp links ---------- */
   function messageFor(type) {
     if (type === "general" && brazilianTraffic) type = "brazilian";
@@ -141,15 +155,19 @@
     link.addEventListener("click", function () {
       // The first WhatsApp tap counts as a Meta "Lead", so ads can optimise for enquiries. It counts the tap, not a confirmed chat.
       var countLead = !leadAlreadyCounted();
+      var entry = entryFor(link, type);
       var sent = track("lp_whatsapp_click", {
         cta_location: link.getAttribute("data-cta-location") || "unknown",
+        cta_entry: entry,
         cta_offer: offerFor(type),
         link_url: link.href,
         lead_counted: countLead // false for repeat taps: a GTM Lead tag should fire only when this is true
       });
-      // Meta is told only that an enquiry was started, not which question or treatment it was about.
+      // Meta is told which button started the enquiry (by position), not which question or treatment it was about.
+      // The extra LPLead_<button> event fires with each counted Lead, so Events Manager lists the Leads per button.
       if (countLead) {
-        pixel("Lead", { content_name: "WhatsApp enquiry" }, sent.event_id);
+        pixel("Lead", { content_name: "WhatsApp enquiry", content_category: entry }, sent.event_id);
+        pixelCustom("LPLead_" + entry, sent.event_id + "-entry");
         rememberLead();
       }
     });
