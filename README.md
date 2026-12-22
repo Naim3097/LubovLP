@@ -50,7 +50,7 @@ window.LUBOV_LP = { gtmId: "", metaPixelId: "1301175384776807", metaPixelMode: "
 | Setting | What it does |
 |---|---|
 | `gtmId` | Google Tag Manager container ID (`GTM-XXXXXXX`). Nothing loads while it's empty. GA4 lives inside GTM. |
-| `metaPixelMode: "direct"` + `metaPixelId` (in use) | The page loads the Pixel itself and fires PageView, ViewContent and Lead. It stays off on `localhost`, so local testing never reaches the live Pixel. |
+| `metaPixelMode: "direct"` + `metaPixelId` (in use) | The page loads the Pixel itself and fires PageView, ViewContent and Lead (when WhatsApp opens). It stays off on `localhost`, so local testing never reaches the live Pixel. |
 | `metaPixelMode: "gtm"` | The Meta Pixel is set up as tags in GTM, listening to the dataLayer events below. **Use one mode only**, or every event is counted twice. |
 | `appendCampaignRef: true` | Optional. Adds a campaign reference to the end of WhatsApp messages (see below). Off by default. |
 
@@ -62,14 +62,18 @@ Every event carries `event_id` (unique, for Meta CAPI deduplication) and any sto
 |---|---|---|---|---|
 | *(page load)* | Page loads | `PageView` (GTM All Pages trigger) | `page_view` (GA4 config tag) | No |
 | `lp_view_offer` | Brazilian offer details are 60% visible (once per page view). Includes `value: 480, currency: MYR`. | `ViewContent` | `view_item` or custom `view_offer` | No |
-| `lp_whatsapp_click` | Any WhatsApp button or link. Includes `cta_location` (`header`, `hero`, `hero_offer`, `tried_before`, `brazilian_offer`, `other_areas`, `journey`, `journey_question`, `faq_intro`, `final`, `final_question`, `floating`, `footer`), `cta_entry` (the button name Meta receives, below) and `cta_offer` (`general`, `brazilian`, `other_area`, `tried_before`, `question_skin`, `question_rm480`, `question_privacy`, `plain`). | `Lead` | custom `whatsapp_click` | **Yes: counted as a Lead** |
+| `lp_whatsapp_click` | Any WhatsApp button or link. Includes `cta_location` (`header`, `hero`, `hero_offer`, `tried_before`, `brazilian_offer`, `other_areas`, `journey`, `journey_question`, `faq_intro`, `final`, `final_question`, `floating`, `footer`), `cta_entry` (the button name Meta receives, below) and `cta_offer` (`general`, `brazilian`, `other_area`, `tried_before`, `question_skin`, `question_rm480`, `question_privacy`, `plain`). | — (the first tap per visitor goes to Meta as the custom event `LPTap`) | custom `whatsapp_click` | No |
+| `lp_whatsapp_open` | WhatsApp opened after a tap: the page went into the background within 30 seconds. Same `cta_*` keys, plus `lead_counted` (true for the visitor's first, the one Meta counts). | `Lead` (only when `lead_counted` is true) | custom `whatsapp_open` | **Yes: counted as a Lead** |
+| `lp_whatsapp_retry` | "Try again" in the note shown when WhatsApp didn't open. | — | — | No |
 | `lp_faq_open` | A FAQ answer is opened. Includes `faq_question`. | — | custom `faq_open` | No |
 
-**A visitor's first WhatsApp tap counts as a Meta Lead**, so ads can optimise for enquiries. A Lead here is a tap on a WhatsApp button, not a confirmed chat. Expect Meta's number to be higher than the chats received.
+**A Meta Lead counts when WhatsApp actually opens** after a tap, once per visitor every 7 days, so ads optimise for people who reach WhatsApp, not for every tap. The page knows WhatsApp opened because it goes into the background; it cannot see whether the message is then sent, so expect Meta's number to stay somewhat higher than the chats received. Comparing `LPTap` with `Lead` in Events Manager shows how many taps never reach WhatsApp.
+After a tap, a short note says WhatsApp is opening and to tap Continue or Open if the phone asks. If the page is still showing 3 seconds later, it offers to try again, WhatsApp's own page, and the number.
+In the Android Facebook, Instagram and Threads browsers, the page opens WhatsApp itself with `whatsapp://send/?phone=…&text=…` (the address WhatsApp's own page uses), which skips the WhatsApp web page those browsers otherwise show first. Everywhere else the link opens `wa.me` as before.
 The Lead tells Meta which button was tapped, by position only, in `content_category`, never the question or treatment it was about; that detail stays in the dataLayer. Each counted Lead also sends a custom event `LPLead_<button>`, so Events Manager lists the Leads per button. Button names: `header`, `hero`, `hero_offer`, `tried_before`, `offer`, `other_areas`, `journey`, `journey_q1`–`journey_q3`, `faq`, `final`, `final_q1`–`final_q3`, `footer`, `floating`. The question buttons are numbered in page order: q1 skin, q2 RM480, q3 privacy. Meta's automatic button and page-text capture is turned off.
 To report confirmed enquiries too, send a separate event through the **Meta Conversions API** once the team qualifies a chat: for example `Schedule` when the RM50 deposit is paid.
 
-**GTM recipe:** create Custom Event triggers for `lp_view_offer` and `lp_whatsapp_click`.
+**GTM recipe:** create Custom Event triggers for `lp_view_offer`, `lp_whatsapp_click` and `lp_whatsapp_open` (Lead tag only when `lead_counted` is true).
 Create Data Layer Variables for `event_id`, `cta_location`, `cta_entry`, `cta_offer` and the `utm_*` keys.
 Map them to Meta tags (`ViewContent`, `Lead`, with `eventID = {{event_id}}`) and GA4 event tags.
 Mark `whatsapp_click` as a GA4 key event only if you want enquiry intent reported. Label it that way, not as a sale.
@@ -90,10 +94,9 @@ The build stops if any English text has no Malay version. The Malay WhatsApp mes
 ### UTMs and the WhatsApp message
 
 - UTMs and click IDs from the landing URL are kept in `sessionStorage` for the visit, and attached to every event.
-- Every WhatsApp message from the page starts with `[LP]`, so the team can tell these chats apart in the chat list. It is set in `LABEL` in `lp.js` and in the plain links in `index.html`; change both together.
+- Every WhatsApp message from the page ends with `[LP]`, so the team can tell these chats apart (search the chat list for `[LP]`). It is set in `LABEL` in `lp.js`. After changing `LABEL` or the English messages, run `node _source/build-links.js && node _source/build-bm.js` to update the plain links in both pages.
 - With `appendCampaignRef: true` and a `utm_campaign`, WhatsApp messages end with a short reference, e.g. `(Ref: meta / rm480-set1-bm)`. It is off by default because it makes the message look automated; Meta already reports which ad led to each tap.
-- Meta gets one `Lead` per visitor every 7 days (the first WhatsApp tap), not one per tap. Every tap still goes to the dataLayer as `lp_whatsapp_click`, with `lead_counted` true only on the counted one.
-  This lets the sales team see which campaign a chat came from.
+- Meta gets one `Lead` per visitor every 7 days (the first time WhatsApp opens), not one per tap. Every tap still goes to the dataLayer as `lp_whatsapp_click`.
 - **Offer-aware messages:** if the URL has `?offer=brazilian`, or `utm_campaign` / `utm_content` contains `rm480` or `brazilian`, every general CTA opens WhatsApp with the Brazilian RM480 message.
   This matches the ad the visitor tapped. Otherwise the general laser hair removal message is used.
   The Brazilian section's own button always uses the Brazilian message.

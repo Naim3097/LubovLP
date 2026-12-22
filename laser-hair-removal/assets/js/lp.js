@@ -1,5 +1,6 @@
 /* Lubov – Laser Hair Removal landing page
-   1. Builds the WhatsApp links (pre-filled message, offer-aware; a campaign reference only if switched on).
+   1. Builds the WhatsApp links (pre-filled message, offer-aware; a campaign reference only if switched on), opens WhatsApp
+      directly in the Android Facebook / Instagram / Threads browsers, and counts a Lead only once WhatsApp opens.
    2. Keeps UTM / click IDs for the session and attaches them to every tracking event.
    3. Pushes tracking events to the dataLayer (and to the Meta Pixel only in "direct" mode).
    4. Adds the gentle touches: images fade in once loaded and the header gains a shadow on scroll. (Sections fade in through CSS, tied to scrolling.)
@@ -11,33 +12,61 @@
   var cfg = window.LUBOV_LP || {};
   var WA_NUMBER = "60192220833"; // Lubov's WhatsApp for ads (client brief, 14 Dec 2026)
 
-  // Starts every WhatsApp message from this page, so the team can tell these chats apart at a glance.
-  // The plain links in index.html carry the same label: change both together.
-  var LABEL = "[LP] ";
+  // Ends every WhatsApp message from this page, so the team can tell these chats apart at a glance.
+  // At the end rather than the start, so the guest first reads a normal message.
+  // The plain links in index.html carry the same label: change both together (node _source/build-links.js).
+  var LABEL = " [LP]";
 
   var MALAY = /^ms/i.test(document.documentElement.lang); // the Malay page (bm/) shares this file
 
+  // Short questions in the guest's own voice, easy to send as they are.
   var MESSAGES_EN = {
-    general: "Hi Lubov, I'm interested in laser hair removal. I'd like to know more about the treatment and whether it's suitable for me.",
-    brazilian: "Hi Lubov, I'm interested in Brazilian laser hair removal (RM480 for 6 sessions). I'd like to know more and check whether it's suitable for me.",
+    general: "Hi Lubov, is laser hair removal suitable for me? When's the earliest slot?",
+    brazilian: "Hi Lubov, is the RM480 Brazilian laser (6 sessions) still available? When's the earliest slot?",
     other_area: "Hi Lubov, I'd like to ask about laser hair removal for another area.",
-    tried_before: "Hi Lubov, I've tried laser hair removal before and the hair came back. I'd like to ask what might suit me.",
-    question_skin: "Hi Lubov, is laser hair removal suitable for my skin? I'd like to know how you check.",
-    question_rm480: "Hi Lubov, what does the RM480 Brazilian laser offer include?",
-    question_privacy: "Hi Lubov, how private is the Brazilian laser treatment? I'd like to know what to expect."
+    tried_before: "Hi Lubov, I've tried laser before and the hair came back. What would suit me?",
+    question_skin: "Hi Lubov, is laser hair removal suitable for my skin?",
+    question_rm480: "Hi Lubov, what does the RM480 Brazilian laser include?",
+    question_privacy: "Hi Lubov, how private is the Brazilian laser treatment?"
   };
 
   var MESSAGES_BM = {
-    general: "Hi Lubov, saya berminat nak buat laser hair removal. Boleh saya tahu lebih lanjut, dan sesuai tak untuk saya?",
-    brazilian: "Hi Lubov, saya berminat dengan laser Brazilian (RM480 untuk 6 sesi). Boleh saya tahu lebih lanjut, dan sesuai tak untuk saya?",
-    other_area: "Hi Lubov, saya nak tanya pasal laser hair removal untuk bahagian lain.",
-    tried_before: "Hi Lubov, saya pernah buat laser hair removal, tapi bulu tumbuh balik. Nak tanya apa yang sesuai untuk saya.",
-    question_skin: "Hi Lubov, laser hair removal sesuai tak untuk kulit saya? Nak tahu macam mana doktor periksa.",
-    question_rm480: "Hi Lubov, offer laser Brazilian RM480 tu termasuk apa ya?",
-    question_privacy: "Hi Lubov, rawatan laser Brazilian tu private tak? Nak tahu macam mana prosesnya."
+    general: "Hi Lubov, nak tanya, laser hair removal sesuai tak untuk saya? Bila slot paling awal?",
+    brazilian: "Hi Lubov, nak tanya, laser Brazilian RM480 (6 sesi) tu ada lagi tak? Bila slot paling awal?",
+    other_area: "Hi Lubov, nak tanya pasal laser hair removal untuk bahagian lain.",
+    tried_before: "Hi Lubov, saya pernah buat laser tapi bulu tumbuh balik. Apa yang sesuai untuk saya?",
+    question_skin: "Hi Lubov, laser hair removal sesuai tak untuk kulit saya?",
+    question_rm480: "Hi Lubov, laser Brazilian RM480 tu termasuk apa ya?",
+    question_privacy: "Hi Lubov, rawatan laser Brazilian tu private tak?"
+  };
+
+  // The note shown while WhatsApp opens, and the way back if it does not.
+  var SHEET_EN = {
+    title: "Opening WhatsApp…",
+    hint: "If your phone asks, tap <strong>Continue</strong> or <strong>Open</strong>.",
+    stuck: "WhatsApp didn't open?",
+    retry: "Try again",
+    page: "Open it through WhatsApp's page instead",
+    number: "Or message us on WhatsApp at 019-222 0833.",
+    close: "Close"
+  };
+  var SHEET_BM = {
+    title: "Membuka WhatsApp…",
+    hint: "Kalau ada popup, tekan <strong>Continue</strong> atau <strong>Open</strong>.",
+    stuck: "WhatsApp tak terbuka?",
+    retry: "Cuba lagi",
+    page: "Buka melalui page WhatsApp",
+    number: "Atau WhatsApp kami di 019-222 0833.",
+    close: "Tutup"
   };
 
   var MESSAGES = MALAY ? MESSAGES_BM : MESSAGES_EN;
+  var SHEET = MALAY ? SHEET_BM : SHEET_EN;
+
+  // Facebook, Instagram and Threads on Android open wa.me links as WhatsApp's own web page first, which then asks to leave the app.
+  // There the page opens WhatsApp itself, with the same whatsapp:// address WhatsApp's page uses, so the question comes straight away.
+  var UA = navigator.userAgent || "";
+  var ANDROID_IN_APP = /Android/i.test(UA) && /FB_IAB|FBAN|FBAV|Instagram|Barcelona/i.test(UA);
 
   var ATTR_KEYS = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term", "fbclid", "gclid"];
   var STORE_KEY = "lubov_lp_attribution";
@@ -97,8 +126,8 @@
     if (pixelDirect && typeof window.fbq === "function") window.fbq("track", eventName, params, { eventID: eventId });
   }
 
-  function pixelCustom(eventName, eventId) {
-    if (pixelDirect && typeof window.fbq === "function") window.fbq("trackCustom", eventName, {}, { eventID: eventId });
+  function pixelCustom(eventName, eventId, params) {
+    if (pixelDirect && typeof window.fbq === "function") window.fbq("trackCustom", eventName, params || {}, { eventID: eventId });
   }
 
   // Short name for each WhatsApp button, by where it sits on the page. Question buttons are numbered in page order
@@ -114,17 +143,22 @@
   /* ---------- WhatsApp links ---------- */
   function messageFor(type) {
     if (type === "general" && brazilianTraffic) type = "brazilian";
-    var message = LABEL + (MESSAGES[type] || MESSAGES.general);
+    var message = MESSAGES[type] || MESSAGES.general;
     // Off unless appendCampaignRef is true: a reference code at the end made the message look automated. Meta already reports which ad led to each tap.
     if (cfg.appendCampaignRef === true && attribution.utm_campaign) {
       var ref = [attribution.utm_source, attribution.utm_campaign].filter(Boolean).join(" / ");
       message += "\n\n(Ref: " + ref + ")";
     }
-    return message;
+    return message + LABEL;
   }
 
   function whatsappUrl(type) {
     return "https://wa.me/" + WA_NUMBER + "?text=" + encodeURIComponent(messageFor(type));
+  }
+
+  // The address WhatsApp's own page opens on Android (checked 22 Dec 2026), used directly in the Android app browsers.
+  function whatsappAppUrl(type) {
+    return "whatsapp://send/?phone=" + WA_NUMBER + "&text=" + encodeURIComponent(messageFor(type)) + "&type=phone_number&app_absent=0";
   }
 
   function offerFor(type) {
@@ -148,28 +182,127 @@
     try { localStorage.setItem(LEAD_KEY, String(Date.now())); } catch (e) { /* storage blocked: still counted once on this page */ }
   }
 
+  /* ---------- WhatsApp taps: a Lead counts only once WhatsApp opens ---------- */
+  // When WhatsApp opens it covers the page, and the browser marks the page hidden. The Lead is counted then, if it happens
+  // within 30 seconds of the tap (time enough to answer the phone's "leave this app?" question), so Meta learns from people
+  // who reached WhatsApp, not from every tap. Whether the guest then sends the message can't be seen from the page.
+  var OPEN_WINDOW = 30000;
+  var STUCK_AFTER = 3000; // the "didn't open?" help appears if the page is still showing after this
+  var opening = null;     // the tap waiting for WhatsApp to open
+  var stuckTimer = 0;
+  var tapSentHere = false;
+
+  function goToWhatsApp(type, event) {
+    if (!ANDROID_IN_APP) return; // everywhere else the link itself opens wa.me as before
+    if (event) event.preventDefault();
+    window.location.href = whatsappAppUrl(type);
+  }
+
+  function startOpening(type, entry, location) {
+    opening = { type: type, entry: entry, location: location, at: Date.now() };
+    showSheet(type);
+    clearTimeout(stuckTimer);
+    stuckTimer = setTimeout(function () { if (sheet && !sheet.hidden) sheetStuck.hidden = false; }, STUCK_AFTER);
+  }
+
+  function whatsappOpened() {
+    if (!opening) return;
+    var tap = opening;
+    opening = null;
+    clearTimeout(stuckTimer);
+    if (Date.now() - tap.at > OPEN_WINDOW) return;
+    var countLead = !leadAlreadyCounted();
+    var sent = track("lp_whatsapp_open", {
+      cta_location: tap.location,
+      cta_entry: tap.entry,
+      cta_offer: offerFor(tap.type),
+      lead_counted: countLead // false when this visitor was already counted: a GTM Lead tag should fire only when this is true
+    });
+    // Meta is told which button started the enquiry (by position), not which question or treatment it was about.
+    // The extra LPLead_<button> event fires with each counted Lead, so Events Manager lists the Leads per button.
+    if (countLead) {
+      pixel("Lead", { content_name: "WhatsApp enquiry", content_category: tap.entry }, sent.event_id);
+      pixelCustom("LPLead_" + tap.entry, sent.event_id + "-entry");
+      rememberLead();
+    }
+  }
+
+  document.addEventListener("visibilitychange", function () {
+    if (document.visibilityState === "hidden") whatsappOpened();
+    else if (!opening) hideSheet(); // back from WhatsApp: the note has done its job
+  });
+  window.addEventListener("pagehide", whatsappOpened);
+  window.addEventListener("pageshow", function (event) { if (event.persisted && !opening) hideSheet(); });
+
+  /* The note shown while WhatsApp opens. If the page is still showing after a few seconds (the guest tapped "Go back",
+     or the phone could not open WhatsApp), it offers another try, WhatsApp's own page, and the number. */
+  var sheet = null, sheetStuck = null, sheetRetry = null, sheetPage = null;
+  function buildSheet() {
+    sheet = document.createElement("div");
+    sheet.className = "wa-sheet";
+    sheet.hidden = true;
+    sheet.setAttribute("role", "dialog");
+    sheet.setAttribute("aria-label", "WhatsApp");
+    sheet.innerHTML =
+      '<div class="wa-sheet__box">' +
+        '<button class="wa-sheet__close" type="button" aria-label="' + SHEET.close + '">&times;</button>' +
+        '<p class="wa-sheet__title" role="status">' + SHEET.title + "</p>" +
+        '<p class="wa-sheet__hint">' + SHEET.hint + "</p>" +
+        '<div class="wa-sheet__stuck" hidden>' +
+          '<p class="wa-sheet__stuck-title">' + SHEET.stuck + "</p>" +
+          '<a class="btn btn--gold wa-sheet__retry" target="_blank" rel="noopener">' +
+            '<svg class="btn__icon" aria-hidden="true" focusable="false"><use href="#i-wa"/></svg><span>' + SHEET.retry + "</span></a>" +
+          (ANDROID_IN_APP ? '<a class="wa-sheet__page" target="_blank" rel="noopener">' + SHEET.page + "</a>" : "") +
+          '<p class="wa-sheet__number">' + SHEET.number + "</p>" +
+        "</div>" +
+      "</div>";
+    document.body.appendChild(sheet);
+    sheetStuck = sheet.querySelector(".wa-sheet__stuck");
+    sheetRetry = sheet.querySelector(".wa-sheet__retry");
+    sheetPage = sheet.querySelector(".wa-sheet__page");
+    sheet.querySelector(".wa-sheet__close").addEventListener("click", hideSheet);
+    sheet.addEventListener("click", function (event) { if (event.target === sheet) hideSheet(); });
+    document.addEventListener("keydown", function (event) { if (event.key === "Escape") hideSheet(); });
+    sheetRetry.addEventListener("click", function (event) {
+      var tap = opening || sheet.lastTap;
+      track("lp_whatsapp_retry", { cta_location: tap.location, cta_entry: tap.entry });
+      startOpening(tap.type, tap.entry, tap.location);
+      goToWhatsApp(tap.type, event);
+    });
+  }
+  function showSheet(type) {
+    if (!sheet) buildSheet();
+    sheet.lastTap = opening;
+    sheetRetry.href = whatsappUrl(type);
+    if (sheetPage) sheetPage.href = whatsappUrl(type);
+    sheetStuck.hidden = true;
+    sheet.hidden = false;
+  }
+  function hideSheet() {
+    clearTimeout(stuckTimer);
+    if (sheet) sheet.hidden = true;
+  }
+
   var waLinks = document.querySelectorAll("[data-wa]");
   Array.prototype.forEach.call(waLinks, function (link) {
     var type = link.getAttribute("data-wa");
     link.href = whatsappUrl(type);
-    link.addEventListener("click", function () {
-      // The first WhatsApp tap counts as a Meta "Lead", so ads can optimise for enquiries. It counts the tap, not a confirmed chat.
-      var countLead = !leadAlreadyCounted();
+    link.addEventListener("click", function (event) {
       var entry = entryFor(link, type);
+      var location = link.getAttribute("data-cta-location") || "unknown";
       var sent = track("lp_whatsapp_click", {
-        cta_location: link.getAttribute("data-cta-location") || "unknown",
+        cta_location: location,
         cta_entry: entry,
         cta_offer: offerFor(type),
-        link_url: link.href,
-        lead_counted: countLead // false for repeat taps: a GTM Lead tag should fire only when this is true
+        link_url: link.href
       });
-      // Meta is told which button started the enquiry (by position), not which question or treatment it was about.
-      // The extra LPLead_<button> event fires with each counted Lead, so Events Manager lists the Leads per button.
-      if (countLead) {
-        pixel("Lead", { content_name: "WhatsApp enquiry", content_category: entry }, sent.event_id);
-        pixelCustom("LPLead_" + entry, sent.event_id + "-entry");
-        rememberLead();
+      // A visitor's first tap is also sent to Meta as LPTap (not a conversion), so taps can be compared with Leads.
+      if (!tapSentHere && !leadAlreadyCounted()) {
+        tapSentHere = true;
+        pixelCustom("LPTap", sent.event_id + "-tap", { content_category: entry });
       }
+      startOpening(type, entry, location);
+      goToWhatsApp(type, event);
     });
   });
 

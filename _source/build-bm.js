@@ -134,6 +134,7 @@ const TEXT = {
   "For women, by a female doctor and therapists": "Khas untuk wanita. Doktor dan terapis pun perempuan",
   "No need to shave before your first visit": "Tak payah shave sebelum datang kali pertama",
   "RM50 deposit to book, taken off the RM480": "Deposit RM50 untuk book, ditolak daripada RM480",
+  "Slots are limited, so ask early for the day you want": "Slot terhad, jadi tanya awal untuk dapat hari yang you nak",
   "A Lubov therapist performing laser hair removal near the bikini line in a private treatment room":
     "Terapis Lubov membuat laser hair removal berhampiran garis bikini di bilik rawatan private",
   "Ask us about other areas": "Tanya pasal bahagian lain",
@@ -326,7 +327,7 @@ const label = script.match(/var LABEL = "([^"]*)"/)[1];
 const encode = (text) => encodeURIComponent(text).replace(/'/g, "%27").replace(/\(/g, "%28").replace(/\)/g, "%29");
 html = html.replace(/<a\b[^>]*data-wa="([a-z_0-9]+)"[^>]*>/g, (tag, type) => {
   if (!messages[type]) problems.push("No Malay message for data-wa=" + type);
-  return tag.replace(/(https:\/\/wa\.me\/\d+\?text=)[^"]+/, (m, start) => start + encode(label + messages[type]));
+  return tag.replace(/(https:\/\/wa\.me\/\d+\?text=)[^"]+/, (m, start) => start + encode(messages[type] + label));
 });
 
 // The page sits one folder deeper, and its own structured data uses its own address.
