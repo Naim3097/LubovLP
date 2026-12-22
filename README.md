@@ -62,7 +62,7 @@ Every event carries `event_id` (unique, for Meta CAPI deduplication) and any sto
 |---|---|---|---|---|
 | *(page load)* | Page loads | `PageView` (GTM All Pages trigger) | `page_view` (GA4 config tag) | No |
 | `lp_view_offer` | Brazilian offer details are 60% visible (once per page view). Includes `value: 480, currency: MYR`. | `ViewContent` | `view_item` or custom `view_offer` | No |
-| `lp_whatsapp_click` | Any WhatsApp button or link. Includes `cta_location` (`header`, `hero`, `hero_offer`, `tried_before`, `brazilian_offer`, `other_areas`, `journey`, `journey_question`, `faq_intro`, `final`, `final_question`, `floating`, `footer`), `cta_entry` (the button name Meta receives, below) and `cta_offer` (`general`, `brazilian`, `other_area`, `tried_before`, `question_skin`, `question_rm480`, `question_privacy`, `plain`). | — (the first tap per visitor goes to Meta as the custom event `LPTap`) | custom `whatsapp_click` | No |
+| `lp_whatsapp_click` | Any WhatsApp button or link. Includes `cta_location` (`header`, `hero`, `hero_offer`, `brazilian_offer`, `other_areas`, `tried_before`, `journey`, `journey_question`, `faq_intro`, `final`, `final_question`, `floating`, `footer`), `cta_entry` (the button name Meta receives, below) and `cta_offer` (`general`, `brazilian`, `other_area`, `tried_before`, `question_skin`, `question_rm480`, `question_privacy`, `plain`). | — (the first tap per visitor goes to Meta as the custom event `LPTap`) | custom `whatsapp_click` | No |
 | `lp_whatsapp_open` | WhatsApp opened after a tap: the page went into the background within 30 seconds. Same `cta_*` keys, plus `lead_counted` (true for the visitor's first, the one Meta counts). | `Lead` (only when `lead_counted` is true) | custom `whatsapp_open` | **Yes: counted as a Lead** |
 | `lp_whatsapp_retry` | "Try again" in the note shown when WhatsApp didn't open. | — | — | No |
 | `lp_faq_open` | A FAQ answer is opened. Includes `faq_question`. | — | custom `faq_open` | No |
@@ -70,7 +70,7 @@ Every event carries `event_id` (unique, for Meta CAPI deduplication) and any sto
 **A Meta Lead counts when WhatsApp actually opens** after a tap, once per visitor every 7 days, so ads optimise for people who reach WhatsApp, not for every tap. The page knows WhatsApp opened because it goes into the background; it cannot see whether the message is then sent, so expect Meta's number to stay somewhat higher than the chats received. Comparing `LPTap` with `Lead` in Events Manager shows how many taps never reach WhatsApp.
 After a tap, a short note says WhatsApp is opening and to tap Continue or Open if the phone asks. If the page is still showing 3 seconds later, it offers to try again, WhatsApp's own page, and the number.
 In the Android Facebook, Instagram and Threads browsers, the page opens WhatsApp itself with `whatsapp://send/?phone=…&text=…` (the address WhatsApp's own page uses), which skips the WhatsApp web page those browsers otherwise show first. Everywhere else the link opens `wa.me` as before.
-The Lead tells Meta which button was tapped, by position only, in `content_category`, never the question or treatment it was about; that detail stays in the dataLayer. Each counted Lead also sends a custom event `LPLead_<button>`, so Events Manager lists the Leads per button. Button names: `header`, `hero`, `hero_offer`, `tried_before`, `offer`, `other_areas`, `journey`, `journey_q1`–`journey_q3`, `faq`, `final`, `final_q1`–`final_q3`, `footer`, `floating`. The question buttons are numbered in page order: q1 skin, q2 RM480, q3 privacy. Meta's automatic button and page-text capture is turned off.
+The Lead tells Meta which button was tapped, by position only, in `content_category`, never the question or treatment it was about; that detail stays in the dataLayer. Each counted Lead also sends a custom event `LPLead_<button>`, so Events Manager lists the Leads per button. Button names: `header`, `hero`, `hero_offer`, `offer`, `other_areas`, `tried_before`, `journey`, `journey_q1`–`journey_q3`, `faq`, `final`, `final_q1`–`final_q3`, `footer`, `floating`. The question buttons are numbered in page order: q1 skin, q2 RM480, q3 privacy. Meta's automatic button and page-text capture is turned off.
 To report confirmed enquiries too, send a separate event through the **Meta Conversions API** once the team qualifies a chat: for example `Schedule` when the RM50 deposit is paid.
 
 **GTM recipe:** create Custom Event triggers for `lp_view_offer`, `lp_whatsapp_click` and `lp_whatsapp_open` (Lead tag only when `lead_counted` is true).
@@ -130,8 +130,8 @@ The page is styled to read as part of lubov.com.my rather than a separate templa
 - **Previewing:** open the page through the local server (`http://localhost:5173/laser-hair-removal/`), not by opening `index.html` as a file. A file preview may reuse an old stylesheet and doesn't run the page's script.
 - **Floating WhatsApp button:** bottom right on every screen size, visible on every section. It reads "WhatsApp us" on phones and tablets whenever no full WhatsApp button is on screen, and shrinks to the icon when one is. On desktop the label appears on hover.
 - **CTAs:** one main wording everywhere, "Chat with us on WhatsApp", plus "Ask about this offer" on the two Brazilian offer buttons. Each main CTA has a short reassurance line under it ("Ask anything first. There's no commitment to book.").
-  CTAs sit in the header (desktop), hero, offer card, the "Tried laser before" panel, Brazilian offer, after the four steps, the FAQ intro, the final section and the floating button.
-- **Ready-made questions:** three tappable questions sit under the four steps and in the final section. Each opens WhatsApp with that question already written, and is tracked separately.
+  CTAs sit in the header (desktop), hero, offer card, Brazilian offer, the "Tried laser before" panel, after the three steps, the FAQ intro, the final section and the floating button.
+- **Ready-made questions:** three tappable questions sit under the three steps and in the final section. Each opens WhatsApp with that question already written, and is tracked separately.
 
 If a photo is replaced, regenerate its blurred preview (a 20px-wide WebP as a data URL in the `--lqip` style on its `figure`), or delete that style to show a plain cream placeholder instead.
 
@@ -144,11 +144,11 @@ If a photo is replaced, regenerate its blurred preview (a 20px-wide WebP as a da
 - These are lab results on a local server. Re-test on the live URL; real-world Core Web Vitals depend on hosting and caching.
 - **Viewports checked:** twelve widths from 320 to 1920 px. No horizontal overflow.
   Every main button label stays on one line from 320 px up, and the comparison table restacks on phones.
-- **Checked:** all 17 WhatsApp links, their messages and their tracking events; the Brazilian switch and campaign reference from a campaign URL; "Also at Lubov" hidden for ad visitors (and after a reload) and shown to others; the floating button's label switching on a phone-size screen; all ten FAQ answers opening by tap; visible focus rings on 48 keyboard stops; and nothing hidden for visitors who ask for reduced motion.
+- **Checked:** all 17 WhatsApp links, their messages and their tracking events; the Brazilian switch and campaign reference from a campaign URL; "Also at Lubov" hidden for ad visitors (and after a reload) and shown to others; the floating button's label switching on a phone-size screen; all five FAQ answers opening by tap; visible focus rings on 48 keyboard stops; and nothing hidden for visitors who ask for reduced motion.
   There are no console errors, and the JSON-LD parses. **Not tested:** Safari, or a real phone.
 
 ### Images
 
 Converted from the photos on lubov.com.my with sharp: WebP quality 72 (80 for the transparent portrait), at 640/768/960/1280/1600 px wide (reception photo up to 2100, with its perspective straightened).
 The page serves them through `srcset`/`sizes`. The hero photo is preloaded on screens 900 px and wider, and has `fetchpriority="high"` so phones fetch it early too.
-The four fonts used above the fold are preloaded, so they arrive before the first paint instead of swapping in afterwards.
+The two fonts the first screen needs most are preloaded, so they arrive before the first paint instead of swapping in afterwards.

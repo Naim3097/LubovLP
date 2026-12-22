@@ -493,8 +493,8 @@ address { font-style: normal; }
   .offer-card { margin-top: clamp(2.5rem, 1.5rem + 2vw, 3.5rem); margin-bottom: calc(-1 * var(--overlap)); }
 }
 
-/* ---------- 02 Relatability ---------- */
-.relate .tiles { margin: 2rem 0; }
+/* ---------- 03 Relatability (follows the Brazilian offer on the same background) ---------- */
+.relate { padding-top: 0; }
 .relate__close {
   font-family: var(--font-display);
   font-weight: 500;
@@ -502,7 +502,7 @@ address { font-style: normal; }
   line-height: 1.5;
   letter-spacing: -0.02em;
   max-width: 42ch;
-  margin: 0;
+  margin: 2rem 0 0;
   text-wrap: balance;
 }
 /* One centred column up to 899px, with the slider straight after the introduction */
@@ -510,12 +510,14 @@ address { font-style: normal; }
   .relate__grid { text-align: center; }
   .relate__lead, .relate__close { margin-inline: auto; text-wrap: balance; }
 }
-/* Wider: the slider on the left, exactly as tall as the text and cards beside it */
+/* Wider: the slider on the left, with the text centred beside it */
 @media (min-width: 900px) {
-  .relate { padding-top: calc(var(--section-y) + var(--overlap)); }
-  .relate__grid { display: grid; grid-template-columns: minmax(0, 9fr) minmax(0, 11fr); column-gap: clamp(2.5rem, 5vw, 4.5rem); }
+  .relate__grid { display: grid; grid-template-columns: minmax(0, 9fr) minmax(0, 11fr); grid-template-rows: 1fr auto auto auto 1fr; column-gap: clamp(2.5rem, 5vw, 4.5rem); }
   .relate__grid > * { grid-column: 2; }
-  .relate__grid > .ba { grid-column: 1; grid-row: 1 / span 4; }
+  .relate__grid > .h2 { grid-row: 2; }
+  .relate__lead { grid-row: 3; }
+  .relate__close { grid-row: 4; }
+  .relate__grid > .ba { grid-column: 1; grid-row: 1 / -1; }
 }
 
 /* Before/after slider */
@@ -628,8 +630,10 @@ address { font-style: normal; }
   .tried { padding-inline: 0.875rem; }
 }
 
-/* ---------- 04 The Brazilian offer: the strongest block on the page ---------- */
-.brazilian { padding-top: 0; }
+/* ---------- 02 The Brazilian offer: the strongest block on the page, straight after the hero ---------- */
+@media (min-width: 900px) {
+  .brazilian { padding-top: calc(var(--section-y) + var(--overlap)); } /* room for the hero offer card that crosses into it */
+}
 .brazilian__panel {
   display: grid;
   overflow: hidden;
@@ -724,6 +728,15 @@ address { font-style: normal; }
 
 /* ---------- 06 Journey ---------- */
 .journey .tiles { margin-bottom: clamp(2.25rem, 1.75rem + 2vw, 3.5rem); }
+/* Phones: the three steps as compact rows, number icon on the left */
+@media (max-width: 599px) {
+  .journey .tiles { gap: 1.5rem; max-width: 26rem; margin-inline: auto; }
+  .journey .tile { display: grid; grid-template-columns: auto 1fr; column-gap: 1rem; align-items: start; text-align: left; }
+  .journey .tile .icon { grid-row: span 2; width: 3rem; height: 3rem; }
+  .journey .tile .icon svg { width: 1.625rem; height: 1.625rem; }
+  .journey .tile .h3 { margin: 0.125rem 0 0.25rem; font-size: 1.0625rem; }
+  .journey .tile p { max-width: none; font-size: 0.9375rem; line-height: 1.5; }
+}
 
 /* Ready-made first questions: each opens WhatsApp with that question written */
 .asks { margin-top: 2.25rem; }

@@ -71,14 +71,6 @@ const TEXT = {
   "50% before, 50% after": "50% sebelum, 50% selepas",
   "Drag to compare. For illustration only; results vary from person to person.":
     "Leret untuk bandingkan. Gambar ilustrasi sahaja; hasil berbeza untuk setiap orang.",
-  "The razor routine": "Asyik kena shave",
-  "Smooth for a day or two, then stubble again.": "Licin sehari dua, lepas tu kasar balik.",
-  "Wax after wax": "Wax, tunggu, wax lagi",
-  "Waiting for regrowth, then the discomfort each time.": "Kena tunggu bulu panjang dulu, lepas tu tahan pedih setiap kali.",
-  "Ingrowns and irritation": "Ingrown dan kulit meragam",
-  "Red, bumpy or itchy skin after shaving or waxing.": "Kulit merah, berbintik atau gatal lepas shave atau wax.",
-  "Laser that didn't last": "Dah buat laser, tumbuh balik",
-  "Time and money spent, and the hair came back.": "Masa dan duit dah habis, tapi bulu datang balik.",
   "A wedding, a holiday, or just one less thing to think about. Whatever your reason, we'll talk it through with no pressure.":
     "Nak kahwin, nak bercuti, atau cuma malas nak fikir pasal bulu lagi. Apa pun sebabnya, kita bincang dulu. Tak ada paksaan.",
 
@@ -86,15 +78,6 @@ const TEXT = {
   "How laser hair removal works": "Macam mana laser hair removal berfungsi",
   "Shaving and waxing remove the hair you can see. Laser works on the follicle that grows it, so results build over a course of sessions.":
     "Shave dan wax cuma buang bulu yang nampak. Laser pula bertindak pada folikel, tempat bulu tu tumbuh. Sebab tu kena buat beberapa sesi, bukan sekali je.",
-  "Light becomes heat": "Cahaya jadi haba",
-  "Pigment in the hair absorbs the laser's light as heat, which reduces the follicle's ability to grow new hair.":
-    "Pigmen dalam bulu serap cahaya laser dan tukar jadi haba. Haba ni kurangkan keupayaan folikel untuk tumbuhkan bulu baru.",
-  "Sessions follow your hair": "Sesi ikut kitaran bulu",
-  "Laser works on hair that's actively growing. Not all of it is at once, so your doctor spaces your sessions out.":
-    "Laser bertindak pada bulu yang tengah aktif tumbuh. Bukan semua bulu tumbuh serentak, jadi doktor akan jarakkan sesi you.",
-  "Hair grows back less": "Bulu makin kurang tumbuh",
-  "Over a course, hair tends to return less, slower and finer. Your doctor checks your skin tone and hair colour first.":
-    "Lepas beberapa sesi, bulu biasanya tumbuh makin kurang, makin lambat dan makin halus. Doktor akan tengok tona kulit dan warna bulu you dulu.",
 
   // Comparison (phone cards and table)
   "Shaving, waxing and laser compared": "Beza shave, wax dan laser",
@@ -140,8 +123,6 @@ const TEXT = {
   "Ask us about other areas": "Tanya pasal bahagian lain",
 
   // Why Lubov
-  "Lubov is a doctor-led centre in Mont Kiara. Here's what that means for you.":
-    "Lubov ialah pusat laser di Mont Kiara yang diketuai doktor. Apa maksudnya untuk you?",
   "Dr. Shi, founder of Lubov": "Dr. Shi, pengasas Lubov",
   "Dr. Shi": "Dr. Shi",
   "Founder of Lubov": "Pengasas Lubov",
@@ -164,11 +145,9 @@ const TEXT = {
 
   // After you message us
   "What happens after you message us": "Apa jadi lepas you WhatsApp kami?",
-  "Four simple steps, at your own pace.": "Empat langkah mudah, ikut rentak you.",
+  "Three simple steps, at your own pace.": "Tiga langkah mudah, ikut rentak you.",
   "Send us a message": "Hantar mesej",
   "Ask anything on WhatsApp. There's no commitment to book.": "Tanya apa-apa je di WhatsApp. Tak wajib book.",
-  "Choose a time": "Pilih masa",
-  "When you're ready, we'll find a consultation slot that suits you.": "Bila dah ready, kami carikan slot konsultasi yang kena dengan masa you.",
   "Meet your doctor": "Jumpa doktor",
   "She listens first, then assesses your skin and hair. Allow 60 to 90 minutes.":
     "Doktor dengar cerita you dulu, lepas tu periksa kulit dan bulu. Ambil masa dalam 60 hingga 90 minit.",
@@ -221,24 +200,9 @@ const TEXT = {
   "Is it suitable for darker skin tones?": "Kulit gelap boleh buat laser tak?",
   "Lubov treats a wide range of skin types, including darker skin (Fitzpatrick types V and VI). We have a Diode 808nm laser and the Fotona HGL (high grade laser), and your doctor chooses the laser and settings for your skin after assessment.":
     "Lubov rawat pelbagai jenis kulit, termasuk kulit yang lebih gelap (Fitzpatrick jenis V dan VI). Kami ada laser Diode 808nm dan Fotona HGL (high grade laser). Lepas periksa, doktor akan pilih laser dan setting yang sesuai untuk kulit you.",
-  "I have sensitive skin. Can I still have laser?": "Kulit saya sensitif. Boleh buat laser?",
-  "We regularly see guests with sensitive skin and concerns such as irritation, ingrown hairs or folliculitis. Your doctor looks at your skin first and recommends the approach that suits it.":
-    "Kami selalu jumpa tetamu yang kulitnya sensitif, atau ada masalah macam iritasi, ingrown hair dan folikulitis. Doktor akan tengok kulit you dulu, lepas tu cadangkan cara yang sesuai.",
-  "Do I need to shave before my visit?": "Kena shave dulu ke sebelum datang?",
-  "Not before your first visit. Our team will explain how to prepare for later sessions and how to look after the area in between.":
-    "Untuk kali pertama, tak payah. Nanti team kami akan beritahu apa nak buat sebelum sesi seterusnya, dan macam mana nak jaga kulit antara sesi.",
-  "How long does a visit take?": "Sekali datang ambil masa berapa lama?",
-  "Your first visit, including the doctor consultation, usually takes 60 to 90 minutes. Our team can tell you how long later sessions take for your treatment area.":
-    "Kali pertama, termasuk konsultasi doktor, biasanya ambil masa 60 hingga 90 minit. Untuk sesi seterusnya, masanya ikut bahagian yang dirawat. Team kami boleh beritahu.",
-  "Is there any downtime?": "Ada downtime tak?",
-  "It depends on your skin and how you respond. Before you go ahead, our team explains what you may notice afterwards and the aftercare to follow.":
-    "Bergantung pada kulit you dan kesan rawatan. Sebelum mula, team kami akan terangkan apa yang you mungkin perasan lepas rawatan, dan macam mana nak jaga kulit.",
   "Will the hair be gone for good?": "Bulu akan hilang terus ke?",
   "Laser hair removal reduces hair rather than removing every hair for good, and results vary from person to person. Over a course, you may see less hair, slower regrowth and finer hair.":
     "Laser kurangkan bulu, bukan hilangkan semuanya buat selama-lamanya. Hasil pun berbeza untuk setiap orang. Lepas beberapa sesi, bulu mungkin makin kurang, makin lambat tumbuh dan makin halus.",
-  "How do I know if laser is right for me?": "Macam mana nak tahu laser sesuai untuk saya?",
-  "You don't need to know before you message us. Every first visit starts with a doctor consultation, where your doctor looks at your skin, hair and history and recommends what suits you.":
-    "Tak perlu tahu pun sebelum WhatsApp kami. Kali pertama datang, you akan jumpa doktor dulu. Doktor tengok kulit, bulu dan sejarah rawatan you, lepas tu cadangkan apa yang sesuai.",
 
   // Final section
   "You don't need to know exactly what you want. Ask your questions, and we'll take it from there.":
